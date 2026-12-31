@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "redline",
+  "version": "${version}",
+  "name": "REDLINE CLIENT",
+  "description": "Visual client foundation with ClickGUI, saved settings and HUD overlays.",
+  "authors": ["REDLINE"],
+  "contact": {},
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.redline.client.RedlineClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
