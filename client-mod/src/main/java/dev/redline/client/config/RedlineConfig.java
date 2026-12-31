@@ -67,7 +67,7 @@ public final class RedlineConfig {
 
         VALUES.put("crosshair_size", 5.0);
         VALUES.put("crosshair_gap", 3.0);
-        VALUES.put("crosshair_color", 0xFFB36B);
+        VALUES.put("crosshair_color", (double) 0xFFB36B);
     }
 
     public static boolean enabled(String id) {
