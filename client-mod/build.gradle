@@ -2,6 +2,15 @@ plugins {
     id 'fabric-loom'
 }
 
+repositories {
+    maven {
+        url = 'https://maven.fabricmc.net/'
+    }
+    mavenCentral()
+}
+
+version = project.mod_version
+
 version = project.mod_version
 group = project.maven_group
 
