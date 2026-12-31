@@ -31,7 +31,7 @@ public final class HudOverlay {
         context.fill(left, 8, left + width, 34, 0xE91A1A26);
         context.fill(left, 8, left + width, 10, 0xFF9B72FF);
 
-        String name = client.player.getGameProfile().getName();
+        String name = client.player.getName().getString();
         int fps = client.getCurrentFps();
         String ping = "--";
         if (client.getNetworkHandler() != null) {
