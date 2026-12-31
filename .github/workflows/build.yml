@@ -1,0 +1,98 @@
+
+name: Build REDLINE CLIENT Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Install WiX
+        shell: pwsh
+        run: |
+          choco install wixtoolset --version=3.14.1.20250415 -y --no-progress
+
+          $wix = Get-ChildItem "C:\Program Files (x86)" `
+            -Directory -Filter "WiX Toolset v3*" |
+            Select-Object -First 1
+
+          if (-not $wix) {
+            throw "WiX Toolset was not found"
+          }
+
+          "$($wix.FullName)\bin" |
+            Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build REDLINE
+        run: gradle --no-daemon build
+
+      - name: Prepare launcher JAR
+        shell: pwsh
+        run: |
+          $jar = Get-ChildItem "launcher/build/libs/launcher-*.jar" |
+            Where-Object {
+              $_.Name -notmatch '-(sources|javadoc)\.jar$'
+            } |
+            Select-Object -First 1
+
+          if (-not $jar) {
+            throw "Launcher JAR not found"
+          }
+
+          New-Item -ItemType Directory `
+            -Force "launcher/build/jpackage-input" | Out-Null
+
+          Copy-Item $jar.FullName "launcher/build/jpackage-input/"
+
+          "MAIN_JAR=$($jar.Name)" |
+            Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Create Windows EXE
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory `
+            -Force "launcher/build/exe" | Out-Null
+
+          jpackage `
+            --type exe `
+            --name REDLINE-Launcher `
+            --app-version 1.1.0 `
+            --vendor REDLINE `
+            --description "REDLINE CLIENT Installer" `
+            --input "launcher/build/jpackage-input" `
+            --main-jar "${{ env.MAIN_JAR }}" `
+            --main-class dev.redline.launcher.RedlineInstaller `
+            --dest "launcher/build/exe" `
+            --win-menu `
+            --win-shortcut `
+            --win-dir-chooser
+
+      - name: Upload REDLINE EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: REDLINE-Launcher-EXE
+          path: launcher/build/exe/*.exe
+
+      - name: Upload Fabric Mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: REDLINE-Fabric-Mod
+          path: client-mod/build/libs/redline-client-1.1.0.jar
