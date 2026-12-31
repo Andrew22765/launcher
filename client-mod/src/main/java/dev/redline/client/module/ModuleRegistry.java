@@ -2,7 +2,7 @@ package dev.redline.client.module;
 
 import dev.redline.client.config.RedlineConfig;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.ParticlesMode;
+import net.minecraft.particle.ParticlesMode;
 
 import java.util.List;
 
